@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JERAI FITNESS — Transform Your Body, Transform Your Life</title>
+  <meta name="description" content="Premium fitness gym offering world-class training, expert coaches, and flexible membership plans starting at ₹1,500/month." />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- React CDN -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel" data-type="module">
+    const { useState, useEffect, useRef } = React;
+
+    /* ───────────────── Intersection Observer Hook ───────────────── */
+    function useInView(options = {}) {
+      const ref = useRef(null);
+      const [isVisible, setIsVisible] = useState(false);
+
+      useEffect(() => {
+        const observer = new IntersectionObserver(([entry]) => {
+          if (entry.isIntersecting) {
+            setIsVisible(true);
+            observer.unobserve(entry.target);
+          }
+        }, { threshold: 0.15, ...options });
+
+        if (ref.current) observer.observe(ref.current);
+        return () => observer.disconnect();
+      }, []);
+
+      return [ref, isVisible];
+    }
+
+    /* ───────────────── NAVBAR ───────────────── */
+    function Navbar() {
+      const [scrolled, setScrolled] = useState(false);
+      const [mobileOpen, setMobileOpen] = useState(false);
+
+      useEffect(() => {
+        const onScroll = () => setScrolled(window.scrollY > 50);
+        window.addEventListener('scroll', onScroll);
+        return () => window.removeEventListener('scroll', onScroll);
+      }, []);
+
+      const links = [
+        { label: 'Home', href: '#home' },
+        { label: 'About Us', href: '#about' },
+        { label: 'Programs', href: '#programs' },
+        { label: 'Membership', href: '#membership' },
+        { label: 'Contact', href: '#contact' },
+      ];
+
+      const handleClick = (e, href) => {
+        e.preventDefault();
+        setMobileOpen(false);
+        document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' });
+      };
+
+      return (
+        <nav className={`navbar ${scrolled ? 'navbar--scrolled' : ''}`}>
+          <div className="navbar__inner">
+            <a href="#home" className="navbar__logo" onClick={(e) => handleClick(e, '#home')}>
+              <span className="logo-icon">⚡</span> JERAI<span className="logo-accent">FIT</span>
+            </a>
+            <button className={`navbar__hamburger ${mobileOpen ? 'active' : ''}`} onClick={() => setMobileOpen(!mobileOpen)} aria-label="Toggle menu">
+              <span></span><span></span><span></span>
+            </button>
+            <ul className={`navbar__links ${mobileOpen ? 'navbar__links--open' : ''}`}>
+              {links.map(l => (
+                <li key={l.href}>
+                  <a href={l.href} onClick={(e) => handleClick(e, l.href)}>{l.label}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </nav>
+      );
+    }
+
+    /* ───────────────── HERO ───────────────── */
+    function Hero() {
+      const [ref, isVisible] = useInView();
+      return (
+        <section id="home" className="hero" ref={ref}>
+          <div className="hero__particles">
+            {[...Array(20)].map((_, i) => (
+              <div key={i} className="particle" style={{
+                left: `${Math.random() * 100}%`,
+                top: `${Math.random() * 100}%`,
+                animationDelay: `${Math.random() * 5}s`,
+                animationDuration: `${3 + Math.random() * 4}s`,
+              }} />
+            ))}
+          </div>
+          <div className="hero__overlay" />
+          <div className={`hero__content ${isVisible ? 'animate-in' : ''}`}>
+            <span className="hero__badge">🏆 #1 FITNESS CENTER IN THE CITY</span>
+            <h1 className="hero__title">
+              TRANSFORM YOUR<br />
+              <span className="gradient-text">BODY & MIND</span>
+            </h1>
+            <p className="hero__subtitle">
+              Unlock your full potential with world-class trainers, premium equipment, and a community that pushes you beyond limits.
+            </p>
+            <div className="hero__cta-group">
+              <a href="#membership" className="btn btn--primary" onClick={(e) => { e.preventDefault(); document.querySelector('#membership')?.scrollIntoView({ behavior: 'smooth' }); }}>
+                Join Now <span className="btn-arrow">→</span>
+              </a>
+              <a href="#programs" className="btn btn--outline" onClick={(e) => { e.preventDefault(); document.querySelector('#programs')?.scrollIntoView({ behavior: 'smooth' }); }}>
+                Explore Programs
+              </a>
+            </div>
+            <div className="hero__stats">
+              <div className="hero__stat"><span className="hero__stat-num">10+</span><span className="hero__stat-label">Years Exp</span></div>
+              <div className="hero__stat"><span className="hero__stat-num">50+</span><span className="hero__stat-label">Expert Trainers</span></div>
+              <div className="hero__stat"><span className="hero__stat-num">5K+</span><span className="hero__stat-label">Active Members</span></div>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    /* ───────────────── ABOUT ───────────────── */
+    function About() {
+      const [ref, isVisible] = useInView();
+      const features = [
+        { icon: '💪', title: 'Premium Equipment', desc: 'State-of-the-art machines and free weights from top brands.' },
+        { icon: '🧠', title: 'Expert Guidance', desc: 'Certified trainers who craft personalized fitness programs.' },
+        { icon: '🥗', title: 'Nutrition Plans', desc: 'Customized diet plans to complement your workout routine.' },
+        { icon: '🕐', title: '24/7 Access', desc: 'Work out on your schedule — we never close.' },
+      ];
+
+      return (
+        <section id="about" className="about" ref={ref}>
+          <div className={`section-container ${isVisible ? 'animate-in' : ''}`}>
+            <span className="section-tag">WHO WE ARE</span>
+            <h2 className="section-title">More Than Just A <span className="gradient-text">Gym</span></h2>
+            <p className="section-desc">
+              At JeraiFit, we believe fitness is a journey, not a destination. Our state-of-the-art facility 
+              combined with passionate trainers creates an environment where everyone — from beginners to athletes — can thrive.
+            </p>
+            <div className="about__grid">
+              {features.map((f, i) => (
+                <div key={i} className="about__card" style={{ animationDelay: `${i * 0.15}s` }}>
+                  <div className="about__card-icon">{f.icon}</div>
+                  <h3>{f.title}</h3>
+                  <p>{f.desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    /* ───────────────── PROGRAMS ───────────────── */
+    function Programs() {
+      const [ref, isVisible] = useInView();
+      const programs = [
+        { icon: '🏋️', name: 'Strength Training', desc: 'Build muscle and power with progressive overload programs.', color: '#ff6b35' },
+        { icon: '🏃', name: 'Cardio Blast', desc: 'High-intensity sessions to boost endurance and burn fat.', color: '#e91e63' },
+        { icon: '🧘', name: 'Yoga & Flexibility', desc: 'Find balance and improve flexibility with guided sessions.', color: '#9c27b0' },
+        { icon: '⚔️', name: 'CrossFit', desc: 'Functional fitness combining strength, speed, and agility.', color: '#00bcd4' },
+        { icon: '🥊', name: 'Boxing & MMA', desc: 'Learn striking, defense, and build total-body conditioning.', color: '#ff9800' },
+        { icon: '🤸', name: 'HIIT Circuit', desc: 'Short, explosive workouts designed for maximum calorie burn.', color: '#4caf50' },
+      ];
+
+      return (
+        <section id="programs" className="programs" ref={ref}>
+          <div className={`section-container ${isVisible ? 'animate-in' : ''}`}>
+            <span className="section-tag">WHAT WE OFFER</span>
+            <h2 className="section-title">Our <span className="gradient-text">Programs</span></h2>
+            <p className="section-desc">
+              From strength training to yoga, we have programs designed for every fitness level and goal.
+            </p>
+            <div className="programs__grid">
+              {programs.map((p, i) => (
+                <div key={i} className="program-card" style={{ '--accent': p.color, animationDelay: `${i * 0.1}s` }}>
+                  <div className="program-card__icon">{p.icon}</div>
+                  <h3 className="program-card__name">{p.name}</h3>
+                  <p className="program-card__desc">{p.desc}</p>
+                  <div className="program-card__line" />
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    /* ───────────────── MEMBERSHIP ───────────────── */
+    function Membership() {
+      const [ref, isVisible] = useInView();
+      const plans = [
+        {
+          name: 'Monthly',
+          price: '1,500',
+          period: '/month',
+          features: ['Full Gym Access', 'Locker Facility', 'Open Gym Hours', 'Basic Equipment Access', 'Community Events'],
+          popular: false,
+          color: '#ff6b35',
+        },
+        {
+          name: 'Quarterly',
+          price: '4,000',
+          period: '/3 months',
+          features: ['Full Gym Access', 'Free Diet Consultation', 'Group Classes Included', 'Priority Scheduling', 'Sauna & Steam Access'],
+          popular: true,
+          color: '#e91e63',
+        },
+        {
+          name: 'Yearly',
+          price: '12,000',
+          period: '/year',
+          features: ['Full Gym Access', '2 Months FREE', 'Personal Trainer Support', 'Custom Meal Plans', 'All Premium Amenities'],
+          popular: false,
+          color: '#9c27b0',
+        },
+      ];
+
+      return (
+        <section id="membership" className="membership" ref={ref}>
+          <div className={`section-container ${isVisible ? 'animate-in' : ''}`}>
+            <span className="section-tag">PRICING</span>
+            <h2 className="section-title">Choose Your <span className="gradient-text">Plan</span></h2>
+            <p className="section-desc">
+              Flexible membership options to fit your lifestyle and budget. No hidden fees, cancel anytime.
+            </p>
+            <div className="membership__grid">
+              {plans.map((plan, i) => (
+                <div key={i} className={`pricing-card ${plan.popular ? 'pricing-card--popular' : ''}`} style={{ '--card-accent': plan.color, animationDelay: `${i * 0.2}s` }}>
+                  {plan.popular && <div className="pricing-card__badge">⭐ Most Popular</div>}
+                  <div className="pricing-card__header">
+                    <h3 className="pricing-card__name">{plan.name}</h3>
+                    <div className="pricing-card__price">
+                      <span className="pricing-card__currency">₹</span>
+                      <span className="pricing-card__amount">{plan.price}</span>
+                      <span className="pricing-card__period">{plan.period}</span>
+                    </div>
+                  </div>
+                  <ul className="pricing-card__features">
+                    {plan.features.map((f, j) => (
+                      <li key={j}><span className="check">✓</span> {f}</li>
+                    ))}
+                  </ul>
+                  <button className={`btn ${plan.popular ? 'btn--primary' : 'btn--outline'} btn--full`}>
+                    Get Started
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    /* ───────────────── REVIEWS ───────────────── */
+    function Reviews() {
+      const [ref, isVisible] = useInView();
+      const reviews = [
+        { name: 'Rahul Sharma', role: 'Member since 2023', text: 'JeraiFit completely transformed my fitness journey. The trainers are incredibly supportive and the equipment is top-notch!', rating: 5, avatar: 'RS' },
+        { name: 'Priya Patel', role: 'Member since 2022', text: 'The quarterly plan with diet consultation was a game changer. Lost 15kg in 6 months with their guidance!', rating: 5, avatar: 'PP' },
+        { name: 'Vikram Singh', role: 'Member since 2024', text: 'Best gym in the city, hands down. The 24/7 access fits perfectly with my busy schedule. Amazing community!', rating: 5, avatar: 'VS' },
+        { name: 'Anita Desai', role: 'Member since 2023', text: 'The yoga and CrossFit programs are fantastic. I\'ve never felt stronger or more flexible. Highly recommend!', rating: 4, avatar: 'AD' },
+      ];
+
+      return (
+        <section id="reviews" className="reviews" ref={ref}>
+          <div className={`section-container ${isVisible ? 'animate-in' : ''}`}>
+            <span className="section-tag">TESTIMONIALS</span>
+            <h2 className="section-title">What Our Members <span className="gradient-text">Say</span></h2>
+            <p className="section-desc">Real results, real stories from our community.</p>
+            <div className="reviews__grid">
+              {reviews.map((r, i) => (
+                <div key={i} className="review-card" style={{ animationDelay: `${i * 0.15}s` }}>
+                  <div className="review-card__stars">
+                    {'★'.repeat(r.rating)}{'☆'.repeat(5 - r.rating)}
+                  </div>
+                  <p className="review-card__text">"{r.text}"</p>
+                  <div className="review-card__author">
+                    <div className="review-card__avatar">{r.avatar}</div>
+                    <div>
+                      <div className="review-card__name">{r.name}</div>
+                      <div className="review-card__role">{r.role}</div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    /* ───────────────── CONTACT ───────────────── */
+    function Contact() {
+      const [ref, isVisible] = useInView();
+      const [formData, setFormData] = useState({ name: '', email: '', message: '' });
+      const [submitted, setSubmitted] = useState(false);
+
+      const handleSubmit = (e) => {
+        e.preventDefault();
+        setSubmitted(true);
+        setTimeout(() => setSubmitted(false), 3000);
+        setFormData({ name: '', email: '', message: '' });
+      };
+
+      return (
+        <section id="contact" className="contact" ref={ref}>
+          <div className={`section-container ${isVisible ? 'animate-in' : ''}`}>
+            <span className="section-tag">GET IN TOUCH</span>
+            <h2 className="section-title">Contact <span className="gradient-text">Us</span></h2>
+            <p className="section-desc">Have questions? We'd love to hear from you.</p>
+            <div className="contact__grid">
+              <form className="contact__form" onSubmit={handleSubmit}>
+                <div className="form-group">
+                  <input type="text" placeholder="Your Name" value={formData.name} onChange={(e) => setFormData({...formData, name: e.target.value})} required />
+                </div>
+                <div className="form-group">
+                  <input type="email" placeholder="Your Email" value={formData.email} onChange={(e) => setFormData({...formData, email: e.target.value})} required />
+                </div>
+                <div className="form-group">
+                  <textarea placeholder="Your Message" rows="5" value={formData.message} onChange={(e) => setFormData({...formData, message: e.target.value})} required></textarea>
+                </div>
+                <button type="submit" className={`btn btn--primary btn--full ${submitted ? 'btn--success' : ''}`}>
+                  {submitted ? '✓ Message Sent!' : 'Send Message'}
+                </button>
+              </form>
+              <div className="contact__info">
+                <div className="contact__info-card">
+                  <div className="contact__info-icon">📍</div>
+                  <div>
+                    <h4>Visit Us</h4>
+                    <p>123 Fitness Avenue, Sector 21<br/>New Delhi, India 110001</p>
+                  </div>
+                </div>
+                <div className="contact__info-card">
+                  <div className="contact__info-icon">📞</div>
+                  <div>
+                    <h4>Call Us</h4>
+                    <p>+91 98765 43210</p>
+                  </div>
+                </div>
+                <div className="contact__info-card">
+                  <div className="contact__info-icon">✉️</div>
+                  <div>
+                    <h4>Email Us</h4>
+                    <p>hello@jeraifit.com</p>
+                  </div>
+                </div>
+                <div className="contact__info-card">
+                  <div className="contact__info-icon">🕐</div>
+                  <div>
+                    <h4>Working Hours</h4>
+                    <p>Mon-Sat: 5AM - 11PM<br/>Sunday: 6AM - 8PM</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    /* ───────────────── FOOTER ───────────────── */
+    function Footer() {
+      return (
+        <footer className="footer">
+          <div className="footer__inner">
+            <div className="footer__brand">
+              <a href="#home" className="navbar__logo">
+                <span className="logo-icon">⚡</span> JERAI<span className="logo-accent">FIT</span>
+              </a>
+              <p>Transform your body, transform your life. Join the fitness revolution today.</p>
+              <div className="footer__socials">
+                <a href="#" className="social-icon" aria-label="Instagram">📸</a>
+                <a href="#" className="social-icon" aria-label="Twitter">🐦</a>
+                <a href="#" className="social-icon" aria-label="YouTube">🎬</a>
+                <a href="#" className="social-icon" aria-label="Facebook">📘</a>
+              </div>
+            </div>
+            <div className="footer__links">
+              <h4>Quick Links</h4>
+              <a href="#home">Home</a>
+              <a href="#about">About Us</a>
+              <a href="#programs">Programs</a>
+              <a href="#membership">Membership</a>
+              <a href="#contact">Contact</a>
+            </div>
+            <div className="footer__links">
+              <h4>Programs</h4>
+              <a href="#programs">Strength Training</a>
+              <a href="#programs">Cardio Blast</a>
+              <a href="#programs">Yoga & Flexibility</a>
+              <a href="#programs">CrossFit</a>
+              <a href="#programs">Boxing & MMA</a>
+            </div>
+            <div className="footer__links">
+              <h4>Support</h4>
+              <a href="#contact">FAQ</a>
+              <a href="#contact">Privacy Policy</a>
+              <a href="#contact">Terms of Service</a>
+              <a href="#contact">Help Center</a>
+            </div>
+          </div>
+          <div className="footer__bottom">
+            <p>© 2026 JeraiFit. All rights reserved. Built with ❤️ for fitness enthusiasts.</p>
+          </div>
+        </footer>
+      );
+    }
+
+    /* ───────────────── SCROLL-TO-TOP ───────────────── */
+    function ScrollToTop() {
+      const [visible, setVisible] = useState(false);
+      useEffect(() => {
+        const onScroll = () => setVisible(window.scrollY > 400);
+        window.addEventListener('scroll', onScroll);
+        return () => window.removeEventListener('scroll', onScroll);
+      }, []);
+      return (
+        <button className={`scroll-top ${visible ? 'scroll-top--visible' : ''}`} onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} aria-label="Scroll to top">
+          ↑
+        </button>
+      );
+    }
+
+    /* ───────────────── APP ───────────────── */
+    function App() {
+      return (
+        <>
+          <Navbar />
+          <Hero />
+          <About />
+          <Programs />
+          <Membership />
+          <Reviews />
+          <Contact />
+          <Footer />
+          <ScrollToTop />
+        </>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
